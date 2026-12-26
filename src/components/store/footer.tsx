@@ -66,7 +66,12 @@ export function StoreFooter({ content }: { content: SiteContent }) {
       <div className="border-t border-store-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-store-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>&copy; {new Date().getFullYear()} Shagannan Shenanigans. All rights reserved.</p>
-          <p>Handmade in small batches.</p>
+          <div className="flex items-center gap-4">
+            <p>Handmade in small batches.</p>
+            <Link href="/admin" className="font-medium text-store-muted underline-offset-4 hover:text-store-ink hover:underline">
+              Admin
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
