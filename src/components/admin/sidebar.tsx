@@ -2,7 +2,7 @@
 
 import {
   Boxes, ChartColumn, CreditCard, FileText, Layers, LayoutDashboard, LifeBuoy, LogOut, Menu, Package, Percent,
-  Scissors, Settings, ShoppingBag, Truck, UserCog, Users, X, type LucideIcon,
+  Scissors, Settings, ShoppingBag, Star, Truck, UserCog, Users, X, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -10,7 +10,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { AdminNavItem } from "./nav";
 
-const ICONS: Record<string, LucideIcon> = { LayoutDashboard, Package, Scissors, ShoppingBag, Layers, Boxes, Users, ChartColumn, CreditCard, Percent, Truck, FileText, UserCog, Settings, LifeBuoy };
+const ICONS: Record<string, LucideIcon> = { LayoutDashboard, Package, Scissors, ShoppingBag, Layers, Boxes, Users, ChartColumn, CreditCard, Percent, Truck, FileText, UserCog, Settings, LifeBuoy, Star };
 
 function NavLink({ item, collapsed, active }: { item: AdminNavItem; collapsed: boolean; active: boolean }) {
   const Icon = ICONS[item.icon];
