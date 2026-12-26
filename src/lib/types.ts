@@ -203,3 +203,21 @@ export interface Policy {
   title: string;
   body: string;
 }
+
+export interface Review {
+  id: string;
+  customerName: string;
+  customerLocation: string | null;
+  /** Whole stars, 1 to 5. */
+  rating: number;
+  title: string | null;
+  body: string;
+  productId: string | null;
+  productName: string | null;
+  productSlug: string | null;
+  isPublished: boolean;
+  /** YYYY-MM-DD */
+  reviewedOn: string;
+  /** Labelled placeholder from code, never stored in the database. */
+  isSample?: boolean;
+}

@@ -126,8 +126,25 @@ await as(anonUser, async () => {
   check("customer can't read staff roles", (await q(`select user_id from public.staff_roles`)).length === 0);
   check("customer can read active products", (await q(`select id from public.products`)).length === 1);
 });
+// Reviews
+const rv = (await one(`insert into public.reviews (customer_name,rating,body,is_published) values ('Visible',5,'Great',true) returning id`)).id;
+await q(`insert into public.reviews (customer_name,rating,body,is_published) values ('Hidden',4,'Ok',false)`);
+await throws("review rating must be 1-5", () => q(`insert into public.reviews (customer_name,rating,body) values ('X',6,'Bad')`));
+await as(ful, async () => {
+  await throws("fulfillment can't add reviews", () => q(`insert into public.reviews (customer_name,rating,body) values ('F',5,'x')`));
+  await q(`delete from public.reviews where id=$1`, [rv]);
+});
+check("fulfillment can't delete reviews", (await q(`select id from public.reviews where id=$1`, [rv])).length === 1);
+await as(owner, async () => {
+  const added = (await one(`insert into public.reviews (customer_name,rating,body) values ('Owner added',5,'Lovely') returning id`)).id;
+  check("owner sees hidden reviews", (await q(`select id from public.reviews`)).length === 3);
+  await q(`delete from public.reviews where id=$1`, [added]);
+  check("owner can delete reviews", (await q(`select id from public.reviews where id=$1`, [added])).length === 0);
+});
 await db.exec(`set role anon;`);
 check("anon can't read orders", (await q(`select id from public.orders`)).length === 0);
+check("anon sees only published reviews", (await q(`select customer_name from public.reviews`)).map((r) => r.customer_name).join() === "Visible");
+await throws("anon can't add reviews", () => q(`insert into public.reviews (customer_name,rating,body) values ('A',5,'x')`));
 await db.exec(`reset role;`);
 console.log(failures ? `\n${failures} FAILED` : "\nall SQL checks passed");
 process.exit(failures ? 1 : 0);

@@ -20,6 +20,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/payments", label: "Payments", icon: "CreditCard", permission: "payments.view" },
   { href: "/admin/discounts", label: "Discounts", icon: "Percent", permission: "discounts.manage" },
   { href: "/admin/shipping", label: "Shipping & Pickup", icon: "Truck", permission: "shipping.manage" },
+  { href: "/admin/reviews", label: "Reviews", icon: "Star", permission: "content.manage" },
   { href: "/admin/content", label: "Website Content", icon: "FileText", permission: "content.manage" },
   { href: "/admin/staff", label: "Staff", icon: "UserCog", permission: "staff.manage" },
 ];

@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 import { Badge, ProductCard } from "@/components/store/product-card";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { ProductPurchase } from "@/components/store/product-purchase";
+import { ReviewCard, StarRow } from "@/components/store/review-card";
 import { Container } from "@/components/store/section";
 import { isInStock, productionEstimate } from "@/lib/catalog";
 import { getProductBySlug, getRelatedProducts, getStoreCategories } from "@/lib/data/catalog";
+import { getProductReviews } from "@/lib/data/reviews";
+import { averageRating } from "@/lib/reviews";
 import { isDemoMode, siteUrl } from "@/lib/env";
 import { startingPrice } from "@/lib/pricing";
 
@@ -29,7 +32,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product || (product.status !== "active" && product.status !== "out_of_stock")) notFound();
-  const [related, categories] = await Promise.all([getRelatedProducts(product), getStoreCategories()]);
+  const [related, categories, reviews] = await Promise.all([getRelatedProducts(product), getStoreCategories(), product.isDemo ? Promise.resolve([]) : getProductReviews(product.id)]);
+  const rating = averageRating(reviews);
   const primaryCategory = categories.find((c) => product.categoryIds.includes(c.id));
   const estimate = productionEstimate(product);
 
@@ -48,6 +52,10 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       availability: isInStock(product) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       url: new URL(`/products/${product.slug}`, siteUrl()).toString(),
     },
+    ...(rating ? {
+      aggregateRating: { "@type": "AggregateRating", ratingValue: rating, reviewCount: reviews.length },
+      review: reviews.slice(0, 5).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.customerName }, datePublished: r.reviewedOn, reviewBody: r.body, reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 } })),
+    } : {}),
   };
 
   return (
@@ -76,6 +84,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               {product.isDemo ? <Badge tone="outline">Sample product</Badge> : null}
             </div>
             <h1 className="font-heading text-3xl font-bold leading-tight tracking-tight sm:text-[42px]">{product.name}</h1>
+            {rating ? (
+              <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-sm text-store-muted hover:text-store-ink">
+                <StarRow rating={Math.round(rating)} />
+                {rating} ({reviews.length} review{reviews.length === 1 ? "" : "s"})
+              </a>
+            ) : null}
             <p className="mt-3 text-base text-store-muted">{product.shortDescription}</p>
             <div className="mt-8">
               <ProductPurchase product={product} productionEstimate={estimate} demo={isDemoMode()} sample={!!product.isDemo && !isDemoMode()} />
@@ -90,6 +104,16 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           </div>
         </div>
       </Container>
+      {reviews.length ? (
+        <section id="reviews" className="scroll-mt-28">
+        <Container className="py-12">
+          <h2 className="mb-8 font-heading text-2xl font-bold sm:text-3xl">Customer reviews</h2>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {reviews.map((r) => <ReviewCard key={r.id} review={r} showProduct={false} />)}
+          </div>
+        </Container>
+        </section>
+      ) : null}
       {related.length ? (
         <Container className="py-16">
           <h2 className="mb-8 font-heading text-2xl font-bold sm:text-3xl">You may also like</h2>

@@ -1,12 +1,15 @@
-import { ArrowRight, Heart, PenLine, Scissors, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Heart, PenLine, Scissors, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { FadeIn } from "@/components/store/fade-in";
 import { HeroVideo } from "@/components/store/hero-video";
 import { NewsletterForm } from "@/components/store/newsletter-form";
 import { ProductCard } from "@/components/store/product-card";
+import { ReviewCard } from "@/components/store/review-card";
 import { Container, SectionHeading } from "@/components/store/section";
 import { buttonVariants } from "@/components/ui/button";
 import { getFeaturedProducts, getSiteContent, getStoreCategories } from "@/lib/data/catalog";
+import { getStoreReviews } from "@/lib/data/reviews";
+import { averageRating } from "@/lib/reviews";
 import { cn } from "@/lib/utils";
 
 const TINTS = ["bg-store-blush", "bg-store-sage", "bg-store-butter", "bg-store-sky", "bg-store-cream", "bg-store-blush"];
@@ -17,7 +20,8 @@ const STEP_TONES = [
 ];
 
 export default async function HomePage() {
-  const [content, categories, featured] = await Promise.all([getSiteContent(), getStoreCategories(), getFeaturedProducts(8)]);
+  const [content, categories, featured, reviews] = await Promise.all([getSiteContent(), getStoreCategories(), getFeaturedProducts(8), getStoreReviews(6)]);
+  const rating = averageRating(reviews);
 
   return (
     <>
@@ -163,17 +167,20 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* REVIEWS — verified reviews only; no fabricated testimonials */}
+      {/* REVIEWS — real reviews added in Admin → Reviews; labelled samples only while there are none */}
       <section className="py-16 sm:py-20">
         <Container>
-          <SectionHeading align="center" eyebrow="Reviews" title="Kind words from customers" />
-          <div className="mx-auto max-w-xl rounded-3xl bg-store-butter/50 p-10 text-center">
-            <div className="mb-4 flex justify-center gap-1 text-store-butter-deep">
-              {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="size-5 fill-store-butter" />)}
-            </div>
-            <p className="font-heading text-lg font-semibold">Verified reviews are coming soon</p>
-            <p className="mt-2 text-sm text-store-muted">After your order arrives, you&rsquo;ll be invited to leave a review. Only reviews from verified purchases will be shown here.</p>
+          <SectionHeading align="center" eyebrow="Reviews" title="Kind words from customers" description={rating ? `Rated ${rating} out of 5 by our customers.` : undefined} />
+          <div className="grid gap-5 md:grid-cols-3">
+            {reviews.map((r, i) => (
+              <FadeIn key={r.id} delay={i * 0.05}>
+                <ReviewCard review={r} />
+              </FadeIn>
+            ))}
           </div>
+          {reviews.some((r) => r.isSample) ? (
+            <p className="mt-6 text-center text-xs text-store-muted">Sample reviews shown for layout. Real customer reviews are coming soon.</p>
+          ) : null}
         </Container>
       </section>
 
